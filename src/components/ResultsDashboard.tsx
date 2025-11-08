@@ -6,9 +6,11 @@ interface ResultsDashboardProps {
   role: RoleDefinition | null;
   skills: Skill[];
   analysisResult: GapAnalysisResult | null;
+  userSkills: string[];
+  onSkillsChange: (skills: string[]) => void;
 }
 
-export function ResultsDashboard({ role, skills, analysisResult }: ResultsDashboardProps) {
+export function ResultsDashboard({ role, skills, analysisResult, userSkills, onSkillsChange }: ResultsDashboardProps) {
   if (!role || !analysisResult) {
     return (
       <div className="results-dashboard empty">
@@ -88,11 +90,22 @@ export function ResultsDashboard({ role, skills, analysisResult }: ResultsDashbo
           </h3>
           {matchedCount > 0 ? (
             <div className="skills-list">
-              {analysisResult.matchedSkills.map(skillId => (
-                <span key={skillId} className="skill-badge matched">
-                  {getSkillLabel(skillId, skills)}
-                </span>
-              ))}
+              {analysisResult.matchedSkills.map(skillId => {
+                const handleClick = () => {
+                  // Remove skill from userSkills
+                  onSkillsChange(userSkills.filter(id => id !== skillId));
+                };
+                return (
+                  <span 
+                    key={skillId} 
+                    className="skill-badge matched clickable"
+                    onClick={handleClick}
+                    title="Click to remove this skill"
+                  >
+                    {getSkillLabel(skillId, skills)}
+                  </span>
+                );
+              })}
             </div>
           ) : (
             <p className="empty-skills-message">
@@ -122,11 +135,24 @@ export function ResultsDashboard({ role, skills, analysisResult }: ResultsDashbo
                   <div key={category} className="category-group">
                     <h4 className="category-title">{categoryLabels[category]}</h4>
                     <div className="skills-list">
-                      {categorySkills.map(skillId => (
-                        <span key={skillId} className="skill-badge missing">
-                          {getSkillLabel(skillId, skills)}
-                        </span>
-                      ))}
+                      {categorySkills.map(skillId => {
+                        const handleClick = () => {
+                          // Add skill to userSkills if not already present
+                          if (!userSkills.includes(skillId)) {
+                            onSkillsChange([...userSkills, skillId]);
+                          }
+                        };
+                        return (
+                          <span 
+                            key={skillId} 
+                            className="skill-badge missing clickable"
+                            onClick={handleClick}
+                            title="Click to add this skill"
+                          >
+                            {getSkillLabel(skillId, skills)}
+                          </span>
+                        );
+                      })}
                     </div>
                   </div>
                 );

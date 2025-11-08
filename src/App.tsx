@@ -107,6 +107,8 @@ function App() {
                     role={selectedRole}
                     skills={skills}
                     analysisResult={analysisResult}
+                    userSkills={userSkills}
+                    onSkillsChange={setUserSkills}
                   />
                 </section>
 
